@@ -77,6 +77,35 @@ def split(text: str, meta: dict) -> list[Chunk]:
         items = [s.strip() for s in text.strip().split("\n---\n") if s.strip()]
     elif rule.strategy in ("blank_line",):
         items = [b.strip() for b in text.strip().split("\n\n") if b.strip()]
+    elif rule.strategy == "split_on_rows":
+        # Split CSV content by rows, keeping headers with each chunk
+        lines = [line.strip() for line in text.strip().split("\n") if line.strip()]
+        if not lines:
+            items = []
+        else:
+            # First line should be headers
+            header_line = lines[0] if lines[0].startswith("Headers:") else None
+            data_lines = [line for line in lines if line.startswith("Row ")]
+            
+            if header_line and data_lines:
+                # Group data rows, including header with each group
+                items = []
+                current_group = [header_line]
+                
+                for line in data_lines:
+                    current_group.append(line)
+                    # For now, keep groups small to respect token limits
+                    # This can be made more sophisticated later
+                    if len(current_group) >= 6:  # header + 5 data rows
+                        items.append("\n".join(current_group))
+                        current_group = [header_line]  # Start new group with header
+                
+                # Add remaining rows if any
+                if len(current_group) > 1:  # More than just header
+                    items.append("\n".join(current_group))
+            else:
+                # Fallback: treat each line as an item
+                items = lines
     else:
         raise ValueError(f"Unsupported strategy: {rule.strategy}")
 
