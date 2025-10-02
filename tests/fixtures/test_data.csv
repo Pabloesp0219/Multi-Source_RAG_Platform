@@ -1,0 +1,21 @@
+Name,Age,City,Country,Occupation,Salary,Department,Years_Experience
+John Smith,25,New York,USA,Software Engineer,75000,Engineering,3
+Jane Doe,30,London,UK,Product Manager,85000,Product,7
+Bob Johnson,35,Paris,France,Senior Developer,70000,Engineering,8
+Alice Brown,28,Tokyo,Japan,UX Designer,65000,Design,5
+Charlie Wilson,32,Sydney,Australia,Data Analyst,60000,Analytics,6
+David Lee,29,Berlin,Germany,DevOps Engineer,72000,Engineering,4
+Emma Davis,31,Toronto,Canada,Marketing Manager,80000,Marketing,9
+Frank Miller,27,Madrid,Spain,Frontend Developer,68000,Engineering,2
+Grace Chen,33,Singapore,Singapore,UI Designer,67000,Design,8
+Henry Taylor,26,Dublin,Ireland,Business Analyst,58000,Analytics,3
+Ivy Wang,34,Seoul,South Korea,Backend Engineer,74000,Engineering,10
+Jack Brown,30,Amsterdam,Netherlands,Sales Manager,82000,Sales,8
+Lisa Garcia,29,Mexico City,Mexico,QA Engineer,63000,Engineering,5
+Mike Johnson,31,Stockholm,Sweden,Product Owner,78000,Product,6
+Nancy Kim,28,Vancouver,Canada,Data Scientist,71000,Analytics,4
+Oliver Smith,33,London,UK,Tech Lead,88000,Engineering,9
+Paula Martinez,27,Barcelona,Spain,Content Manager,55000,Marketing,3
+Quinn Davis,32,San Francisco,USA,Solutions Architect,95000,Engineering,8
+Rachel Green,30,Tel Aviv,Israel,Security Engineer,76000,Engineering,6
+Steve Wilson,35,Melbourne,Australia,Engineering Manager,92000,Engineering,12

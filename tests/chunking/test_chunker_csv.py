@@ -69,3 +69,70 @@ def test_chunker_csv_split_on_rows():
 
     finally:
         tmp_path.unlink()
+
+
+def test_chunker_csv_with_fixture():
+    """Test CSV chunking using the realistic fixture file."""
+    fixture_path = Path(__file__).parent.parent / "fixtures" / "test_data.csv"
+    
+    # ---- Load and chunk ----
+    text_content, meta = csv_loader.load_csv(str(fixture_path))
+    rule = get_rule("csv")
+    chunks: list[Chunk] = chunker_v3.split(text_content, meta)
+
+    # ---- Basic assertions ----
+    assert len(chunks) >= 1, "Expected at least one chunk from CSV"
+    assert chunks[0].meta["doc_type"] == "csv"
+    
+    # ---- Verify all chunks respect token bounds ----
+    for i, chunk in enumerate(chunks):
+        assert chunk.token_count >= rule.min_tokens or i == len(chunks) - 1, \
+            f"Chunk {i} below min_tokens ({chunk.token_count} < {rule.min_tokens})"
+        assert chunk.token_count <= rule.max_tokens + 20, \
+            f"Chunk {i} exceeds reasonable max_tokens ({chunk.token_count} > {rule.max_tokens + 20})"
+    
+    # ---- Verify content structure ----
+    # First chunk should contain the header
+    first_chunk_text = chunks[0].text
+    assert "Name,Age,City,Country" in first_chunk_text, "Header should be in first chunk"
+    
+    # All chunks should contain CSV-like content
+    for chunk in chunks:
+        assert "," in chunk.text, "Chunks should contain CSV delimiters"
+
+
+def test_chunker_csv_empty_file():
+    """Test CSV chunking with an empty file."""
+    with tempfile.NamedTemporaryFile(mode="w", delete=False, suffix=".csv") as tmp:
+        tmp.write("")  # Empty file
+        tmp_path = Path(tmp.name)
+
+    try:
+        text_content, meta = csv_loader.load_csv(str(tmp_path))
+        chunks: list[Chunk] = chunker_v3.split(text_content, meta)
+        
+        # Should handle empty files gracefully
+        assert len(chunks) == 0, "Empty CSV should produce no chunks"
+        
+    finally:
+        tmp_path.unlink()
+
+
+def test_chunker_csv_single_row():
+    """Test CSV chunking with just a header row."""
+    content = "Name,Age,City,Country"
+    
+    with tempfile.NamedTemporaryFile(mode="w", delete=False, suffix=".csv") as tmp:
+        tmp.write(content)
+        tmp_path = Path(tmp.name)
+
+    try:
+        text_content, meta = csv_loader.load_csv(str(tmp_path))
+        chunks: list[Chunk] = chunker_v3.split(text_content, meta)
+        
+        assert len(chunks) == 1, "Single row CSV should produce one chunk"
+        assert chunks[0].meta["doc_type"] == "csv"
+        assert "Name,Age,City,Country" in chunks[0].text
+        
+    finally:
+        tmp_path.unlink()
